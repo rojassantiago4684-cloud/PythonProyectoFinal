@@ -1,127 +1,115 @@
-"""Emisión de facturas y almacenamiento del historial en CSV."""
+"""Crea facturas y guarda su historial en datos/historial_facturas.csv."""
 
 import csv
 from datetime import datetime
 from pathlib import Path
-from typing import TypedDict
-
-
-class Recibo(TypedDict):
-    """Datos de una factura de energía."""
-
-    fecha: str
-    contrato: str
-    lectura_anterior: float
-    lectura_actual: float
-    consumo_kwh: float
-    estrato: int
-    valor_consumo: float
-    ajuste: float
-    cargo_fijo: float
-    total: float
-    consejos: list[str]
-
 
 CAMPOS_CSV = (
     "fecha",
     "contrato",
-    "lectura_anterior",
-    "lectura_actual",
-    "consumo_kwh",
+    "lecturaAnterior",
+    "lecturaActual",
+    "consumoKwh",
     "estrato",
-    "valor_consumo",
+    "valorConsumo",
     "ajuste",
-    "cargo_fijo",
+    "cargoFijo",
     "total",
     "consejos",
 )
 
 
-def crear_recibo(
-    contrato: str,
-    lectura_anterior: float,
-    lectura_actual: float,
-    consumo_kwh: float,
-    estrato: int,
-    valores: dict[str, float],
-    consejos: list[str],
-) -> Recibo:
-    """Reúne los datos del consumo en un registro de factura."""
+def crearRecibo(
+    contrato,
+    lecturaAnterior,
+    lecturaActual,
+    consumoKwh,
+    estrato,
+    valores,
+    consejos,
+):
+    """Reúne la información necesaria para mostrar y guardar una factura."""
     return {
-        "fecha": datetime.now().astimezone().isoformat(timespec="seconds"),
+        "fecha": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "contrato": contrato,
-        "lectura_anterior": lectura_anterior,
-        "lectura_actual": lectura_actual,
-        "consumo_kwh": consumo_kwh,
+        "lecturaAnterior": lecturaAnterior,
+        "lecturaActual": lecturaActual,
+        "consumoKwh": consumoKwh,
         "estrato": estrato,
-        "valor_consumo": valores["valor_consumo"],
+        "valorConsumo": valores["valorConsumo"],
         "ajuste": valores["ajuste"],
-        "cargo_fijo": valores["cargo_fijo"],
+        "cargoFijo": valores["cargoFijo"],
         "total": valores["total"],
         "consejos": consejos,
     }
 
 
-def formatear_recibo(recibo: Recibo) -> str:
-    """Devuelve la factura como texto listo para mostrar."""
-    ajuste = recibo["ajuste"]
-    signo_ajuste = "+" if ajuste >= 0 else "-"
-    recomendaciones = "\n".join(
-        f"- {consejo}" for consejo in recibo["consejos"]
-    )
+def formatearRecibo(recibo):
+    """Devuelve los datos de la factura como texto."""
+    if recibo["ajuste"] < 0:
+        textoAjuste = f"Subsidio: ${abs(recibo['ajuste']):,.0f} COP"
+    elif recibo["ajuste"] > 0:
+        textoAjuste = f"Contribución: ${recibo['ajuste']:,.0f} COP"
+    else:
+        textoAjuste = "Ajuste por estrato: $0 COP"
 
-    return (
+    textoConsejos = ""
+    for consejo in recibo["consejos"]:
+        textoConsejos += f"- {consejo}\n"
+
+    texto = (
         "FACTURA DE ENERGÍA\n"
         f"Fecha: {recibo['fecha']}\n"
         f"Contrato: {recibo['contrato']}\n"
         f"Estrato: {recibo['estrato']}\n"
-        f"Lectura anterior: {recibo['lectura_anterior']:,.1f} kWh\n"
-        f"Lectura actual: {recibo['lectura_actual']:,.1f} kWh\n"
-        f"Consumo: {recibo['consumo_kwh']:,.1f} kWh\n"
-        f"Valor del consumo: ${recibo['valor_consumo']:,.0f} COP\n"
-        f"Ajuste por estrato: {signo_ajuste} ${abs(ajuste):,.0f} COP\n"
-        f"Cargo fijo: ${recibo['cargo_fijo']:,.0f} COP\n"
+        f"Lectura anterior: {recibo['lecturaAnterior']} kWh\n"
+        f"Lectura actual: {recibo['lecturaActual']} kWh\n"
+        f"Consumo: {recibo['consumoKwh']} kWh\n"
+        f"Valor del consumo: ${recibo['valorConsumo']:,.0f} COP\n"
+        f"{textoAjuste}\n"
+        f"Cargo fijo: ${recibo['cargoFijo']:,.0f} COP\n"
         f"TOTAL A PAGAR: ${recibo['total']:,.0f} COP\n\n"
-        f"Consejos de ahorro:\n{recomendaciones}"
+        f"Consejos de ahorro:\n{textoConsejos}"
+    )
+    return texto
+
+
+def guardarRecibo(recibo):
+    """Agrega una factura al archivo CSV ubicado en la carpeta datos."""
+    rutaArchivo = (
+        Path(__file__).resolve().parent.parent
+        / "datos"
+        / "historial_facturas.csv"
     )
 
-
-def guardar_recibo(recibo: Recibo, ruta_archivo: Path | None = None) -> Path:
-    """Agrega la factura al CSV y devuelve la ruta del archivo."""
-    if ruta_archivo is None:
-        ruta_archivo = (
-            Path(__file__).resolve().parent.parent
-            / "datos"
-            / "historial_facturas.csv"
-        )
-
-    ruta_archivo.parent.mkdir(parents=True, exist_ok=True)
-    escribir_encabezado = (
-        not ruta_archivo.exists() or ruta_archivo.stat().st_size == 0
+    rutaArchivo.parent.mkdir(exist_ok=True)
+    escribirEncabezado = (
+        not rutaArchivo.exists() or rutaArchivo.stat().st_size == 0
     )
 
-    with ruta_archivo.open("a", newline="", encoding="utf-8") as archivo:
+    with rutaArchivo.open("a", newline="", encoding="utf-8") as archivo:
         escritor = csv.writer(archivo)
-        if escribir_encabezado:
+        if escribirEncabezado:
             escritor.writerow(CAMPOS_CSV)
+
         escritor.writerow(
             [
                 recibo["fecha"],
                 recibo["contrato"],
-                recibo["lectura_anterior"],
-                recibo["lectura_actual"],
-                recibo["consumo_kwh"],
+                recibo["lecturaAnterior"],
+                recibo["lecturaActual"],
+                recibo["consumoKwh"],
                 recibo["estrato"],
-                recibo["valor_consumo"],
+                recibo["valorConsumo"],
                 recibo["ajuste"],
-                recibo["cargo_fijo"],
+                recibo["cargoFijo"],
                 recibo["total"],
                 " | ".join(recibo["consejos"]),
             ]
         )
 
-    return ruta_archivo
+    return rutaArchivo
 
 
 if __name__ == "__main__":
-    print("Módulo de recibos listo para crear y guardar facturas.")
+    print("Las facturas se guardarán en datos/historial_facturas.csv.")

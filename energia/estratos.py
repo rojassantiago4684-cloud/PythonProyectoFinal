@@ -10,7 +10,7 @@ AJUSTES_POR_ESTRATO = {
 }
 
 
-def obtener_ajuste_estrato(estrato: int) -> float:
+def obtenerAjusteEstrato(estrato):
     """Devuelve el ajuste asociado al estrato, como proporción."""
     if isinstance(estrato, bool) or not isinstance(estrato, int):
         raise ValueError("El estrato debe ser un número entero entre 1 y 6.")

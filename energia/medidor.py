@@ -3,22 +3,22 @@
 import math
 
 
-def calcular_consumo(lectura_anterior: float, lectura_actual: float) -> float:
+def calcularConsumo(lecturaAnterior, lecturaActual):
     """Valida las lecturas y devuelve el consumo en kWh."""
     for nombre, lectura in (
-        ("lectura anterior", lectura_anterior),
-        ("lectura actual", lectura_actual),
+        ("lectura anterior", lecturaAnterior),
+        ("lectura actual", lecturaActual),
     ):
         if isinstance(lectura, bool) or not isinstance(lectura, (int, float)):
             raise ValueError(f"La {nombre} debe ser un número.")
         if not math.isfinite(lectura) or lectura < 0:
             raise ValueError(f"La {nombre} debe ser un número finito no negativo.")
 
-    if lectura_actual < lectura_anterior:
+    if lecturaActual < lecturaAnterior:
         raise ValueError("La lectura actual no puede ser menor que la lectura anterior.")
 
-    return lectura_actual - lectura_anterior
+    return lecturaActual - lecturaAnterior
 
 
 if __name__ == "__main__":
-    print(calcular_consumo(1250, 1385))
+    print(calcularConsumo(1250, 1385))

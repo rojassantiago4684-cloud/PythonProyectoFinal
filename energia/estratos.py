@@ -1,5 +1,3 @@
-"""Tabla de ajustes por estrato definida para este proyecto."""
-
 AJUSTES_POR_ESTRATO = {
     1: (1, -0.50),
     2: (2, -0.40),
@@ -11,7 +9,7 @@ AJUSTES_POR_ESTRATO = {
 
 
 def obtenerAjusteEstrato(estrato):
-    """Devuelve el ajuste asociado al estrato, como proporción."""
+   
     if isinstance(estrato, bool) or not isinstance(estrato, int):
         raise ValueError("El estrato debe ser un número entero entre 1 y 6.")
 

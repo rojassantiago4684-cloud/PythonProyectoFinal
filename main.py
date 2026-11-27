@@ -1,5 +1,3 @@
-"""Interfaz para calcular y mostrar una factura de energía."""
-
 import energia
 import streamlit
 

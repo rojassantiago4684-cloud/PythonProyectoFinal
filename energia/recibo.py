@@ -1,5 +1,3 @@
-"""Crea facturas y guarda su historial en datos/historial_facturas.csv."""
-
 import csv
 from datetime import datetime
 from pathlib import Path

@@ -1,10 +1,8 @@
-"""Validación de lecturas y cálculo del consumo del medidor."""
-
 import math
 
 
 def calcularConsumo(lecturaAnterior, lecturaActual):
-    """Valida las lecturas y devuelve el consumo en kWh."""
+    
     for nombre, lectura in (
         ("lectura anterior", lecturaAnterior),
         ("lectura actual", lecturaActual),

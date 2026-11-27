@@ -1,5 +1,3 @@
-"""Cálculo de valores de la factura con tarifas didácticas en pesos colombianos."""
-
 import math
 
 if __package__:
